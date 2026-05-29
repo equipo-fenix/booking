@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda tu Sesión — Fénix Elite</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f0f1a;
+    color: #fff;
+    min-height: 100vh;
+    padding: 0 16px 48px;
+  }
+  .header {
+    text-align: center;
+    padding: 36px 0 28px;
+    border-bottom: 1px solid rgba(232,87,14,0.3);
+    margin-bottom: 28px;
+  }
+  .logo-text {
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: #e8570e;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .header .date {
+    font-size: 15px;
+    color: rgba(255,255,255,0.5);
+  }
+  .consultants {
+    display: flex;
+    gap: 14px;
+    max-width: 560px;
+    margin: 0 auto 32px;
+    justify-content: center;
+  }
+  .consultant-btn {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 18px 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    color: rgba(255,255,255,0.6);
+  }
+  .consultant-btn:hover { border-color: #e8570e; color: #fff; }
+  .consultant-btn.active {
+    border-color: #e8570e;
+    background: rgba(232,87,14,0.12);
+    color: #fff;
+  }
+  .consultant-btn .avatar {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #e8570e, #c73d00);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .consultant-btn .name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .consultant-btn .role {
+    font-size: 12px;
+    opacity: 0.6;
+  }
+  .slots-title {
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .slot {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px 8px;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    color: #fff;
+    transition: all 0.18s;
+    display: block;
+  }
+  .slot:hover {
+    background: rgba(232,87,14,0.15);
+    border-color: #e8570e;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(232,87,14,0.2);
+  }
+  .slot .time { font-size: 17px; font-weight: 700; }
+  .slot .label { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .note {
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 28px;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+  .note strong { color: #e8570e; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-text">Fénix Elite</div>
+  <h1>Agenda Tu Sesión Privada</h1>
+  <div class="date">Sábado 30 de Mayo · 8:00 AM – 6:00 PM (ET) · 50 min</div>
+</div>
+
+<div class="consultants">
+  <div class="consultant-btn active" onclick="selectConsultant('cesar', this)">
+    <div class="avatar">CE</div>
+    <div class="name">Cesar Escobar</div>
+    <div class="role">Estrategia &amp; Ventas</div>
+  </div>
+  <div class="consultant-btn" onclick="selectConsultant('junior', this)">
+    <div class="avatar" style="background: linear-gradient(135deg, #4285F4, #1a5ccc);">JD</div>
+    <div class="name">Junior Duque</div>
+    <div class="role">Tecnología &amp; Sistemas</div>
+  </div>
+</div>
+
+<div class="slots-title">Elige tu horario</div>
+
+<!-- Cesar slots -->
+<div id="panel-cesar" class="panel active">
+  <div class="slots-grid" id="slots-cesar"></div>
+</div>
+
+<!-- Junior slots -->
+<div id="panel-junior" class="panel">
+  <div class="slots-grid" id="slots-junior"></div>
+</div>
+
+<div class="note">
+  Al seleccionar un horario se abrirá Google Calendar con tu cita pre-llenada.<br>
+  Solo haz clic en <strong>Guardar</strong> para confirmarla.
+</div>
+
+<script>
+const SLOTS = [
+  { et: "8:00 AM",  utc: "20260530T120000Z/20260530T125000Z" },
+  { et: "8:50 AM",  utc: "20260530T125000Z/20260530T134000Z" },
+  { et: "9:40 AM",  utc: "20260530T134000Z/20260530T143000Z" },
+  { et: "10:30 AM", utc: "20260530T143000Z/20260530T152000Z" },
+  { et: "11:20 AM", utc: "20260530T152000Z/20260530T161000Z" },
+  { et: "12:10 PM", utc: "20260530T161000Z/20260530T170000Z" },
+  { et: "1:00 PM",  utc: "20260530T170000Z/20260530T175000Z" },
+  { et: "1:50 PM",  utc: "20260530T175000Z/20260530T184000Z" },
+  { et: "2:40 PM",  utc: "20260530T184000Z/20260530T193000Z" },
+  { et: "3:30 PM",  utc: "20260530T193000Z/20260530T202000Z" },
+  { et: "4:20 PM",  utc: "20260530T202000Z/20260530T211000Z" },
+  { et: "5:10 PM",  utc: "20260530T211000Z/20260530T220000Z" },
+];
+
+const CONSULTANTS = {
+  cesar: {
+    email: "cesar.escobar@academyfenix.com",
+    zoom: "https://us06web.zoom.us/j/3034768156",
+    title: "Sesión Privada 1:1 · Cesar Escobar · Fénix Elite",
+    details: "Tu sesión privada de 50 minutos con Cesar Escobar.%0AZoom: https://us06web.zoom.us/j/3034768156%0A%0APrepara tus preguntas más importantes.",
+  },
+  junior: {
+    email: "junior.duque@academyfenix.com",
+    zoom: "https://us06web.zoom.us/j/3049465915",
+    title: "Sesión Técnica 1:1 · Junior Duque · Fénix Elite",
+    details: "Tu sesión de soporte técnico de 50 minutos con Junior Duque.%0AZoom: https://us06web.zoom.us/j/3049465915%0A%0APrepara tus dudas técnicas.",
+  }
+};
+
+function buildSlots(consultantKey) {
+  const c = CONSULTANTS[consultantKey];
+  const container = document.getElementById("slots-" + consultantKey);
+  container.innerHTML = "";
+  SLOTS.forEach(s => {
+    const title = encodeURIComponent(c.title);
+    const location = encodeURIComponent(c.zoom);
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${s.utc}&add=${encodeURIComponent(c.email)}&details=${c.details}&location=${location}`;
+    const a = document.createElement("a");
+    a.className = "slot";
+    a.href = url;
+    a.target = "_blank";
+    a.innerHTML = `<div class="time">${s.et}</div><div class="label">50 min</div>`;
+    container.appendChild(a);
+  });
+}
+
+function selectConsultant(key, el) {
+  document.querySelectorAll(".consultant-btn").forEach(b => b.classList.remove("active"));
+  el.classList.add("active");
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  document.getElementById("panel-" + key).classList.add("active");
+}
+
+buildSlots("cesar");
+buildSlots("junior");
+</script>
+</body>
+</html>
